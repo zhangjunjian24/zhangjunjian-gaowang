@@ -38,7 +38,7 @@
 
       Zhang_ctx.beginPath();
       Zhang_ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      Zhang_ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      Zhang_ctx.fillStyle = 'rgba(23, 114, 246, 0.85)';
       Zhang_ctx.fill();
     }
 
@@ -51,7 +51,7 @@
           Zhang_ctx.beginPath();
           Zhang_ctx.moveTo(a.x, a.y);
           Zhang_ctx.lineTo(b.x, b.y);
-          Zhang_ctx.strokeStyle = `rgba(140, 190, 255, ${(1 - d / 120) * 0.35})`;
+          Zhang_ctx.strokeStyle = `rgba(23, 114, 246, ${(1 - d / 120) * 0.28})`;
           Zhang_ctx.lineWidth = 0.6;
           Zhang_ctx.stroke();
         }

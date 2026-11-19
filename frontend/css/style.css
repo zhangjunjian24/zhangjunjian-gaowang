@@ -22,7 +22,7 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: -1;
-  background: linear-gradient(135deg, #0f1c3f 0%, #1a3a6b 40%, #2d6fa0 100%);
+  background: linear-gradient(135deg, #e8f2ff 0%, #cfe2ff 45%, #a8c8ff 100%);
 }
 
 .Zhang_container {
@@ -35,7 +35,7 @@ html, body {
 
 .Zhang_hero {
   text-align: center;
-  color: #fff;
+  color: #1a3a6b;
   margin-bottom: 56px;
   animation: Zhang_fadeDown 0.9s ease-out;
 }
@@ -45,13 +45,14 @@ html, body {
   font-weight: 700;
   letter-spacing: 2px;
   margin-bottom: 14px;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 2px 14px rgba(23, 114, 246, 0.18);
 }
 
 .Zhang_hero .Zhang_subtitle {
   font-size: 16px;
   opacity: 0.92;
   margin-bottom: 20px;
+  color: #3a4d6b;
 }
 
 .Zhang_meta {
@@ -60,19 +61,19 @@ html, body {
   flex-wrap: wrap;
   justify-content: center;
   font-size: 14px;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 .Zhang_meta span {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(23, 114, 246, 0.08);
+  color: #1772f6;
   padding: 6px 14px;
   border-radius: 20px;
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(23, 114, 246, 0.25);
 }
 
 .Zhang_sectionTitle {
-  color: #fff;
+  color: #1a3a6b;
   font-size: 20px;
   margin: 0 0 18px 6px;
   letter-spacing: 1px;
