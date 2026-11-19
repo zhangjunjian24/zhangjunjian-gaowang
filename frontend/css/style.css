@@ -1,0 +1,344 @@
+/* 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-19 | 大模型：Seed-Code */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+               "Helvetica Neue", Arial, sans-serif;
+  color: #2a2a2a;
+  background: #f6f7f9;
+  overflow-x: hidden;
+}
+
+.Zhang_bgCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: linear-gradient(135deg, #0f1c3f 0%, #1a3a6b 40%, #2d6fa0 100%);
+}
+
+.Zhang_container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 60px 24px 100px;
+  position: relative;
+  z-index: 1;
+}
+
+.Zhang_hero {
+  text-align: center;
+  color: #fff;
+  margin-bottom: 56px;
+  animation: Zhang_fadeDown 0.9s ease-out;
+}
+
+.Zhang_hero h1 {
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+}
+
+.Zhang_hero .Zhang_subtitle {
+  font-size: 16px;
+  opacity: 0.92;
+  margin-bottom: 20px;
+}
+
+.Zhang_meta {
+  display: inline-flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 14px;
+  opacity: 0.95;
+}
+
+.Zhang_meta span {
+  background: rgba(255, 255, 255, 0.18);
+  padding: 6px 14px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.Zhang_sectionTitle {
+  color: #fff;
+  font-size: 20px;
+  margin: 0 0 18px 6px;
+  letter-spacing: 1px;
+}
+
+.Zhang_cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 48px;
+}
+
+.Zhang_card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border-left: 4px solid #1772f6;
+}
+
+.Zhang_card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+.Zhang_card .Zhang_icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.Zhang_iconBlue   { background: linear-gradient(135deg, #4facfe, #1772f6); }
+.Zhang_iconOrange { background: linear-gradient(135deg, #ff9a44, #f06649); }
+.Zhang_iconGreen  { background: linear-gradient(135deg, #3ddc97, #17b681); }
+.Zhang_iconPurple { background: linear-gradient(135deg, #a18cd1, #667eea); }
+
+.Zhang_card .Zhang_text h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+  color: #1a1a1a;
+}
+
+.Zhang_card .Zhang_text p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.Zhang_page {
+  background: #f6f7f9;
+  min-height: 100%;
+}
+
+.Zhang_page .Zhang_container {
+  padding-top: 40px;
+  padding-bottom: 80px;
+}
+
+.Zhang_back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #1772f6;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.Zhang_back:hover { text-decoration: underline; }
+
+.Zhang_panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+  margin-bottom: 28px;
+}
+
+.Zhang_panel h2 {
+  margin-bottom: 18px;
+  color: #1a1a1a;
+  font-size: 20px;
+  border-left: 4px solid #1772f6;
+  padding-left: 12px;
+}
+
+.Zhang_formRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.Zhang_formRow label {
+  width: 90px;
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+}
+
+.Zhang_formRow input, .Zhang_formRow select {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.Zhang_formRow input:focus, .Zhang_formRow select:focus {
+  outline: none;
+  border-color: #1772f6;
+  box-shadow: 0 0 0 2px rgba(23, 114, 246, 0.12);
+}
+
+.Zhang_btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #1772f6;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.Zhang_btn:hover  { background: #1565d8; }
+.Zhang_btn:active { transform: scale(0.98); }
+.Zhang_btnGreen   { background: #17b681; }
+.Zhang_btnGreen:hover { background: #14a072; }
+.Zhang_btnDisabled { background: #b0b0b0; cursor: not-allowed; }
+
+.Zhang_status {
+  padding: 12px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-top: 12px;
+  display: none;
+}
+
+.Zhang_statusOk  { background: #e6fffb; border: 1px solid #87e8de; color: #067a64; }
+.Zhang_statusErr { background: #fff2f0; border: 1px solid #ffccc7; color: #c0392b; }
+.Zhang_statusShow{ display: block; }
+
+.Zhang_newsList .Zhang_newsItem {
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.Zhang_newsList .Zhang_newsItem:last-child {
+  border-bottom: none;
+}
+
+.Zhang_newsItem h3 {
+  font-size: 17px;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.Zhang_newsItem h3:hover { color: #1772f6; }
+
+.Zhang_newsItem .Zhang_metaRow {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.Zhang_newsItem .Zhang_metaRow span {
+  margin-right: 14px;
+}
+
+.Zhang_newsItem p {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.7;
+}
+
+.Zhang_apiUrl {
+  font-size: 13px;
+  background: #f0f5ff;
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: #1772f6;
+  font-family: Consolas, "Courier New", monospace;
+  word-break: break-all;
+  margin-bottom: 14px;
+}
+
+.Zhang_articleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.Zhang_articleCard {
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s;
+  cursor: pointer;
+}
+
+.Zhang_articleCard:hover { transform: translateY(-3px); }
+
+.Zhang_articleCard img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+
+.Zhang_articleCard .Zhang_info {
+  padding: 12px 14px;
+}
+
+.Zhang_articleCard h4 {
+  font-size: 15px;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.Zhang_articleCard .Zhang_tiny {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.Zhang_articleCard p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.Zhang_loading {
+  text-align: center;
+  color: #888;
+  padding: 40px;
+  font-size: 14px;
+}
+
+@keyframes Zhang_fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .Zhang_hero h1 { font-size: 28px; }
+  .Zhang_hero .Zhang_subtitle { font-size: 14px; }
+  .Zhang_formRow label { text-align: left; width: auto; min-width: 80px; }
+}

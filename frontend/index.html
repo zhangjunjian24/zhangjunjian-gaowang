@@ -1,0 +1,83 @@
+<!-- 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-19 | 大模型：Seed-Code -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知乎制作和模仿 | 张钧健 24001010331</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas class="Zhang_bgCanvas"></canvas>
+
+  <div class="Zhang_container">
+    <div class="Zhang_hero">
+      <h1>知乎制作和模仿</h1>
+      <p class="Zhang_subtitle">一个基于 Node.js + Express + MySQL 的全栈实践项目</p>
+      <div class="Zhang_meta">
+        <span>🎓 姓名：张钧健</span>
+        <span>🆔 学号：24001010331</span>
+        <span>🏷️ 项目类别：模仿</span>
+        <span>🗓️ 2026-11-19</span>
+      </div>
+    </div>
+
+    <h2 class="Zhang_sectionTitle">📂 页面导航</h2>
+    <div class="Zhang_cardGrid">
+      <a class="Zhang_card" href="database.html">
+        <div class="Zhang_icon Zhang_iconBlue">🗄️</div>
+        <div class="Zhang_text">
+          <h3>数据库连接测试</h3>
+          <p>输入用户名 / 密码测试 MySQL 连通性</p>
+        </div>
+      </a>
+
+      <a class="Zhang_card" href="news.html">
+        <div class="Zhang_icon Zhang_iconOrange">📰</div>
+        <div class="Zhang_text">
+          <h3>科技新闻列表</h3>
+          <p>从 MySQL 读取 Zhang_news 表并渲染</p>
+        </div>
+      </a>
+
+      <a class="Zhang_card" href="articles.html">
+        <div class="Zhang_icon Zhang_iconGreen">🖼️</div>
+        <div class="Zhang_text">
+          <h3>图文列表</h3>
+          <p>Zhang_article 表，含网络封面图片</p>
+        </div>
+      </a>
+
+      <a class="Zhang_card" href="http://localhost:8331/api" target="_blank" rel="noopener">
+        <div class="Zhang_icon Zhang_iconPurple">🔌</div>
+        <div class="Zhang_text">
+          <h3>后端接口根</h3>
+          <p>查看所有 /api/* 接口列表</p>
+        </div>
+      </a>
+    </div>
+
+    <h2 class="Zhang_sectionTitle">🛠️ 技术栈</h2>
+    <div class="Zhang_cardGrid">
+      <div class="Zhang_card" style="cursor:default">
+        <div class="Zhang_icon Zhang_iconBlue">🟢</div>
+        <div class="Zhang_text"><h3>后端</h3><p>Node.js + Express，端口 8331，RESTful</p></div>
+      </div>
+      <div class="Zhang_card" style="cursor:default">
+        <div class="Zhang_icon Zhang_iconOrange">🗃️</div>
+        <div class="Zhang_text"><h3>数据库</h3><p>MySQL 9.0，连接池 mysql2/promise</p></div>
+      </div>
+      <div class="Zhang_card" style="cursor:default">
+        <div class="Zhang_icon Zhang_iconGreen">🌐</div>
+        <div class="Zhang_text"><h3>前端</h3><p>原生 HTML / CSS / JS，零第三方依赖</p></div>
+      </div>
+      <div class="Zhang_card" style="cursor:default">
+        <div class="Zhang_icon Zhang_iconPurple">🎨</div>
+        <div class="Zhang_text"><h3>动效</h3><p>Canvas 粒子星空背景 + 鼠标交互</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/canvas.js"></script>
+</body>
+</html>

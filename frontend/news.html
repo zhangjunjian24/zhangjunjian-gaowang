@@ -1,0 +1,61 @@
+<!-- 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-19 | 大模型：Seed-Code -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>科技新闻 | 知乎制作和模仿</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="Zhang_page">
+  <canvas class="Zhang_bgCanvas"></canvas>
+  <div class="Zhang_container">
+    <a href="index.html" class="Zhang_back">← 返回首页</a>
+
+    <div class="Zhang_panel">
+      <h2>科技新闻列表</h2>
+      <div class="Zhang_apiUrl" id="Zhang_apiUrl">接口地址：GET /api/news</div>
+      <div class="Zhang_newsList" id="Zhang_list">
+        <div class="Zhang_loading">加载中…</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/canvas.js"></script>
+  <script>
+    (async function () {
+      const apiUrlEl = document.getElementById('Zhang_apiUrl');
+      const listEl = document.getElementById('Zhang_list');
+      const fullUrl = Zhang_apiBase() + '/news';
+      apiUrlEl.textContent = '接口地址：GET ' + fullUrl;
+
+      try {
+        const data = await Zhang_fetch('/news');
+        if (data.code !== 0) {
+          listEl.innerHTML = '<div class="Zhang_loading" style="color:#c0392b">❌ ' + data.msg + '</div>';
+          return;
+        }
+        const items = data.data || [];
+        if (!items.length) {
+          listEl.innerHTML = '<div class="Zhang_loading">暂无数据</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(n => `
+          <div class="Zhang_newsItem">
+            <h3>📰 ${n.Zhang_title}</h3>
+            <div class="Zhang_metaRow">
+              <span>📅 ${n.Zhang_published_at || ''}</span>
+              <span>📡 ${n.Zhang_source || '未知来源'}</span>
+            </div>
+            <p>${n.Zhang_summary || ''}</p>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error('[Zhang] 新闻列表加载失败', e);
+        listEl.innerHTML = '<div class="Zhang_loading" style="color:#c0392b">❌ 加载失败：' + e.message + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
