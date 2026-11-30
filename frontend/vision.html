@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>图像识别 · 张钧健</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #eaf1fb 0%, #d7e6f9 100%); color: #1a2236; min-height: 100vh; }
+
+  .Zhang_wrap { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+  .Zhang_header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .Zhang_header h1 { font-size: 26px; color: #1a2236; font-weight: 800; }
+  .Zhang_header h1::before { content: "🖼️ "; }
+  .Zhang_header div { display: flex; gap: 8px; }
+  .Zhang_header a {
+    font-size: 13px; color: #1772f6; text-decoration: none;
+    padding: 6px 15px; border-radius: 18px;
+    border: 1px solid rgba(23,114,246,0.2); background: rgba(255,255,255,0.9); transition: all .25s;
+  }
+  .Zhang_header a:hover { background: #1772f6; color: #fff; transform: translateY(-1px); }
+
+  .Zhang_mainGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 720px) { .Zhang_mainGrid { grid-template-columns: 1fr; } }
+
+  .Zhang_card {
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(16px);
+    border-radius: 18px; padding: 26px;
+    box-shadow: 0 8px 30px rgba(23,114,246,0.1);
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  .Zhang_card h2 {
+    font-size: 17px; color: #1a2236; margin-bottom: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .Zhang_card h2::before {
+    content: ''; width: 4px; height: 18px;
+    background: linear-gradient(135deg, #4facfe, #1772f6); border-radius: 2px;
+  }
+
+  .Zhang_uploadArea {
+    border: 2px dashed #c5d1e6; border-radius: 14px; padding: 48px 20px;
+    text-align: center; cursor: pointer; transition: all .3s;
+    background: linear-gradient(135deg, rgba(248,251,255,0.8) 0%, rgba(240,246,255,0.5) 100%);
+  }
+  .Zhang_uploadArea:hover, .Zhang_uploadArea.Zhang_dragover {
+    border-color: #1772f6;
+    background: linear-gradient(135deg, rgba(231,242,255,0.8) 0%, rgba(215,232,255,0.5) 100%);
+    transform: scale(1.01);
+  }
+  .Zhang_uploadArea.Zhang_dragover { box-shadow: 0 8px 30px rgba(23,114,246,0.2); }
+  .Zhang_uploadArea .Zhang_uploadIcon {
+    font-size: 54px; margin-bottom: 14px;
+    display: inline-block; animation: Zhang_bounce 2.5s ease-in-out infinite;
+  }
+  @keyframes Zhang_bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .Zhang_uploadArea p { color: #5a6b85; font-size: 14px; }
+  .Zhang_uploadArea p strong { color: #1a2236; font-size: 15px; }
+  .Zhang_uploadArea .Zhang_hint { color: #9aa6b8; font-size: 12px; margin-top: 10px; }
+
+  .Zhang_previewWrap { margin-top: 18px; text-align: center; display: none; }
+  .Zhang_previewWrap img {
+    max-width: 100%; max-height: 360px; border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(23,114,246,0.18);
+  }
+  .Zhang_previewWrap .Zhang_fileInfo { font-size: 12px; color: #6b7b93; margin-top: 10px; }
+
+  .Zhang_promptInput {
+    width: 100%; border: 1.5px solid #e4e9f2; border-radius: 12px;
+    padding: 12px 16px; font-size: 14px; font-family: inherit;
+    resize: none; outline: none; background: #fff;
+    transition: border-color .25s, box-shadow .25s;
+    min-height: 52px; margin-top: 16px;
+  }
+  .Zhang_promptInput:focus { border-color: #1772f6; box-shadow: 0 0 0 4px rgba(23,114,246,0.08); }
+
+  .Zhang_analyzeBtn {
+    margin-top: 18px; width: 100%;
+    background: linear-gradient(135deg, #4facfe, #1772f6);
+    color: #fff; border: none; border-radius: 14px; padding: 14px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: all .25s; box-shadow: 0 4px 14px rgba(23,114,246,0.3);
+  }
+  .Zhang_analyzeBtn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(23,114,246,0.4); }
+  .Zhang_analyzeBtn:disabled { background: #c0c8d4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .Zhang_resultCard { min-height: 400px; }
+  .Zhang_resultHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .Zhang_modelTag {
+    font-size: 11.5px; color: #1772f6;
+    background: linear-gradient(135deg, #eef4ff, #e3ecff);
+    padding: 4px 12px; border-radius: 14px; font-weight: 500;
+    border: 1px solid rgba(23,114,246,0.12);
+  }
+  .Zhang_reply {
+    font-size: 14.5px; line-height: 1.85; color: #1a2236; white-space: pre-wrap;
+    word-break: break-word; padding: 18px;
+    background: linear-gradient(180deg, rgba(250,251,255,0.8) 0%, rgba(244,248,255,0.4) 100%);
+    border-radius: 12px; border: 1px solid rgba(23,114,246,0.08); min-height: 300px;
+  }
+  .Zhang_reply code { background: #f3f5fa; color: #d6336c; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  .Zhang_reply strong { color: #1772f6; }
+
+  .Zhang_placeholder { text-align: center; color: #9aa6b8; padding: 100px 20px; font-size: 14px; }
+  .Zhang_placeholder .Zhang_placeholderIcon { font-size: 48px; margin-bottom: 16px; opacity: 0.7; }
+
+  .Zhang_loading { text-align: center; padding: 80px 20px; color: #1772f6; }
+  .Zhang_spinner {
+    width: 40px; height: 40px; border: 3.5px solid #e4e9f2; border-top-color: #1772f6;
+    border-radius: 50%; margin: 0 auto 18px; animation: Zhang_spin 0.9s linear infinite;
+  }
+  .Zhang_loading .Zhang_hint { font-size: 12px; color: #9aa6b8; margin-top: 8px; }
+
+  .Zhang_historyList { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .Zhang_historyItem {
+    background: rgba(255,255,255,0.9); border-radius: 12px; padding: 14px 18px;
+    box-shadow: 0 2px 10px rgba(23,114,246,0.06);
+    border: 1px solid rgba(255,255,255,0.8);
+    display: flex; gap: 14px; align-items: flex-start;
+    transition: all .25s;
+  }
+  .Zhang_historyItem:hover { transform: translateX(4px); box-shadow: 0 4px 20px rgba(23,114,246,0.12); }
+  .Zhang_historyItem img {
+    width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .Zhang_historyInfo { flex: 1; min-width: 0; }
+  .Zhang_historyInfo .Zhang_time { font-size: 11.5px; color: #9aa6b8; margin-bottom: 4px; }
+  .Zhang_historyInfo .Zhang_reply {
+    font-size: 13px; padding: 0; background: transparent; border: none;
+    min-height: auto; color: #4a5568; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @keyframes Zhang_spin { to { transform: rotate(360deg); } }
+  @keyframes Zhang_fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="Zhang_wrap">
+  <div class="Zhang_header">
+    <h1>AI 图像识别</h1>
+    <div>
+      <a href="ai-chat.html">💬 AI 对话</a>
+      <a href="/">← 首页</a>
+    </div>
+  </div>
+
+  <div class="Zhang_mainGrid">
+    <div class="Zhang_card">
+      <h2>📤 上传图片</h2>
+      <div id="Zhang_uploadArea" class="Zhang_uploadArea">
+        <div class="Zhang_uploadIcon">🖼️</div>
+        <p><strong>点击或拖拽图片到此处</strong></p>
+        <p class="Zhang_hint">支持 JPG / PNG / GIF / WEBP / BMP（最大 10MB）</p>
+      </div>
+      <input type="file" id="Zhang_fileInput" accept="image/*" style="display:none;" />
+
+      <div id="Zhang_previewWrap" class="Zhang_previewWrap">
+        <img id="Zhang_previewImg" alt="preview" />
+        <div class="Zhang_fileInfo" id="Zhang_fileInfo"></div>
+      </div>
+
+      <textarea id="Zhang_prompt" class="Zhang_promptInput" rows="2" placeholder="可选：自定义识别指令（如"识别图片中的文字"、"描述这张图片的主体和背景"）">请详细描述这张图片的内容，包括主体、场景、颜色、文字等所有可见信息。</textarea>
+
+      <button id="Zhang_analyzeBtn" class="Zhang_analyzeBtn">🔍 开始识别</button>
+    </div>
+
+    <div class="Zhang_card Zhang_resultCard">
+      <div class="Zhang_resultHeader">
+        <h2>🧠 识别结果</h2>
+        <span class="Zhang_modelTag" id="Zhang_modelTag">模型：Qwen3-VL-8B-Instruct</span>
+      </div>
+      <div id="Zhang_resultArea">
+        <div class="Zhang_placeholder">
+          <div class="Zhang_placeholderIcon">🤖</div>
+          <div>上传图片后，AI 将返回识别描述</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="Zhang_historyWrap"></div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+/* 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code */
+const Zhang_uploadArea = document.getElementById('Zhang_uploadArea');
+const Zhang_fileInput = document.getElementById('Zhang_fileInput');
+const Zhang_previewWrap = document.getElementById('Zhang_previewWrap');
+const Zhang_previewImg = document.getElementById('Zhang_previewImg');
+const Zhang_fileInfo = document.getElementById('Zhang_fileInfo');
+const Zhang_analyzeBtn = document.getElementById('Zhang_analyzeBtn');
+const Zhang_resultArea = document.getElementById('Zhang_resultArea');
+const Zhang_prompt = document.getElementById('Zhang_prompt');
+
+let Zhang_currentFile = null;
+let Zhang_history = [];
+
+Zhang_uploadArea.addEventListener('click', () => Zhang_fileInput.click());
+Zhang_uploadArea.addEventListener('dragover', e => { e.preventDefault(); Zhang_uploadArea.classList.add('Zhang_dragover'); });
+Zhang_uploadArea.addEventListener('dragleave', () => Zhang_uploadArea.classList.remove('Zhang_dragover'));
+Zhang_uploadArea.addEventListener('drop', e => {
+  e.preventDefault(); Zhang_uploadArea.classList.remove('Zhang_dragover');
+  if (e.dataTransfer.files.length) Zhang_handleFile(e.dataTransfer.files[0]);
+});
+Zhang_fileInput.addEventListener('change', e => { if (e.target.files.length) Zhang_handleFile(e.target.files[0]); });
+
+function Zhang_formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
+}
+
+function Zhang_handleFile(file) {
+  if (!file.type.startsWith('image/')) { alert('请选择图片文件'); return; }
+  if (file.size > 10 * 1024 * 1024) { alert('图片不能超过 10MB'); return; }
+  Zhang_currentFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    Zhang_previewImg.src = e.target.result;
+    Zhang_previewWrap.style.display = 'block';
+    Zhang_fileInfo.textContent = `${file.name} · ${Zhang_formatSize(file.size)} · ${file.type}`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function Zhang_renderMd(text) {
+  let s = String(text || '').replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  s = s.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/^### (.+)$/gm, '<h4 style="margin:8px 0 4px;color:#1a3a6b;">$1</h4>');
+  s = s.replace(/\n/g, '<br>');
+  return s;
+}
+
+function Zhang_showLoading() {
+  Zhang_resultArea.innerHTML = `
+    <div class="Zhang_loading">
+      <div class="Zhang_spinner"></div>
+      <div>AI 正在分析图片...</div>
+      <div class="Zhang_hint">首次调用可能较慢，Qwen3-VL-8B-Instruct 在 SiliconFlow 上运行中</div>
+    </div>`;
+}
+
+async function Zhang_analyze() {
+  if (!Zhang_currentFile) { alert('请先上传图片'); return; }
+  Zhang_analyzeBtn.disabled = true;
+  Zhang_showLoading();
+
+  const fd = new FormData();
+  fd.append('Zhang_image', Zhang_currentFile);
+  fd.append('Zhang_prompt', Zhang_prompt.value);
+
+  try {
+    const res = await fetch(Zhang_apiBase() + '/vision/analyze', {
+      method: 'POST', body: fd
+    });
+    const data = await res.json();
+    console.log('[Zhang Vision] response:', data);
+
+    if (data.code === 0 && data.data) {
+      const html = Zhang_renderMd(data.data.Zhang_reply);
+      Zhang_resultArea.innerHTML = `<div class="Zhang_reply">${html}</div>`;
+
+      Zhang_history.unshift({
+        time: new Date().toLocaleString(),
+        file: Zhang_currentFile.name,
+        reply: data.data.Zhang_reply,
+        preview: Zhang_previewImg.src
+      });
+      Zhang_renderHistory();
+    } else {
+      Zhang_resultArea.innerHTML = `<div class="Zhang_reply" style="color:#e74c3c;">❌ ${data.msg || '识别失败'}</div>`;
+    }
+  } catch (e) {
+    console.error('[Zhang Vision] error:', e);
+    Zhang_resultArea.innerHTML = `<div class="Zhang_reply" style="color:#e74c3c;">❌ 请求失败：${e.message}</div>`;
+  } finally {
+    Zhang_analyzeBtn.disabled = false;
+  }
+}
+
+function Zhang_renderHistory() {
+  const wrap = document.getElementById('Zhang_historyWrap');
+  if (!Zhang_history.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = `<h2 style="font-size:16px;color:#1a3a6b;margin:28px 0 10px;">📝 历史记录</h2>
+    <div class="Zhang_historyList">
+      ${Zhang_history.map(h => `
+        <div class="Zhang_historyItem">
+          <img src="${h.preview}" alt="" />
+          <div class="Zhang_historyInfo">
+            <div class="Zhang_time">${h.time} · ${h.file}</div>
+            <div class="Zhang_reply">${h.reply}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+Zhang_analyzeBtn.addEventListener('click', Zhang_analyze);
+</script>
+</body>
+</html>

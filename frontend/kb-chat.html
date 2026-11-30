@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识库问答 · RAG · 张钧健</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #eaf1fb 0%, #d7e6f9 100%); color: #1a2236; }
+
+  .Zhang_chatBody {
+    display: flex; flex-direction: column; height: 100vh;
+    max-width: 880px; margin: 0 auto;
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(20px);
+    box-shadow: 0 0 40px rgba(23,114,246,0.12);
+  }
+
+  .Zhang_chatHeader {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px; border-bottom: 1px solid rgba(23,114,246,0.08);
+    background: linear-gradient(135deg, #e8f2ff 0%, #dbe6fb 100%);
+  }
+  .Zhang_chatHeader h1 { font-size: 18px; font-weight: 700; color: #1a2236; }
+  .Zhang_chatHeader h1::before { content: "📚 "; }
+  .Zhang_headerLink {
+    font-size: 13px; color: #1772f6; text-decoration: none;
+    padding: 5px 14px; border-radius: 18px; margin-left: 6px;
+    border: 1px solid rgba(23,114,246,0.2);
+    background: rgba(255,255,255,0.8); transition: all .25s;
+  }
+  .Zhang_headerLink:hover { background: #1772f6; color: #fff; transform: translateY(-1px); }
+
+  .Zhang_kbStatus {
+    font-size: 12px; color: #6b7b93; padding: 8px 24px;
+    background: rgba(248,250,255,0.6); border-bottom: 1px solid rgba(23,114,246,0.06);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .Zhang_kbStatus .Zhang_count { color: #1772f6; font-weight: 600; }
+
+  .Zhang_chatArea {
+    flex: 1; overflow-y: auto; padding: 24px;
+    background: linear-gradient(180deg, rgba(250,251,255,0.6) 0%, rgba(244,248,255,0.3) 100%);
+  }
+  .Zhang_chatArea::-webkit-scrollbar { width: 6px; }
+  .Zhang_chatArea::-webkit-scrollbar-thumb { background: rgba(23,114,246,0.2); border-radius: 3px; }
+
+  .Zhang_msg { display: flex; margin-bottom: 20px; animation: Zhang_fadeUp .3s ease-out; }
+  .Zhang_msgUser { justify-content: flex-end; }
+
+  .Zhang_avatar {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .Zhang_avatarUser { background: linear-gradient(135deg, #4facfe, #1772f6); color: #fff; margin-left: 10px; order: 2; }
+  .Zhang_avatarAi { background: #fff; border: 2px solid #e8eefb; color: #1772f6; margin-right: 10px; }
+
+  .Zhang_bubble {
+    max-width: 72%; padding: 14px 18px; border-radius: 18px;
+    line-height: 1.7; font-size: 14.5px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .Zhang_bubbleUser {
+    background: linear-gradient(135deg, #4facfe, #1772f6);
+    color: #fff; border-bottom-right-radius: 6px;
+    box-shadow: 0 4px 14px rgba(23,114,246,0.25);
+  }
+  .Zhang_bubbleAi {
+    background: rgba(255,255,255,0.95); color: #1a2236;
+    border: 1px solid rgba(23,114,246,0.08);
+    border-bottom-left-radius: 6px;
+    box-shadow: 0 4px 16px rgba(23,114,246,0.06);
+  }
+  .Zhang_bubbleAi code { background: #f3f5fa; color: #d6336c; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  .Zhang_bubbleAi pre { background: #1a2236; color: #e6e6e6; padding: 14px; border-radius: 10px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
+  .Zhang_bubbleAi pre code { background: transparent; color: inherit; padding: 0; }
+
+  .Zhang_sources {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed rgba(23,114,246,0.15);
+    font-size: 12px; color: #6b7b93;
+  }
+  .Zhang_sources .Zhang_sourceTag {
+    display: inline-block;
+    background: linear-gradient(135deg, #eef4ff, #e3ecff);
+    color: #1772f6;
+    padding: 3px 10px; border-radius: 12px; margin: 3px 4px 3px 0; font-size: 11.5px;
+    border: 1px solid rgba(23,114,246,0.12);
+  }
+  .Zhang_sources .Zhang_sourceScore { color: #9aa6b8; font-size: 11px; }
+
+  .Zhang_typing { display: flex; gap: 5px; padding: 4px 0; }
+  .Zhang_typing span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, #4facfe, #1772f6);
+    opacity: 0.4; animation: Zhang_typing 1.2s infinite;
+  }
+  .Zhang_typing span:nth-child(2) { animation-delay: 0.15s; }
+  .Zhang_typing span:nth-child(3) { animation-delay: 0.3s; }
+
+  .Zhang_chatInput {
+    padding: 16px 24px 20px;
+    border-top: 1px solid rgba(23,114,246,0.08);
+    background: rgba(255,255,255,0.7);
+  }
+  .Zhang_inputRow { display: flex; gap: 12px; align-items: flex-end; }
+  .Zhang_inputArea {
+    flex: 1; border: 1.5px solid #e4e9f2; border-radius: 14px;
+    padding: 12px 16px; font-family: inherit; font-size: 14.5px;
+    resize: none; outline: none; background: #fff;
+    transition: border-color .25s, box-shadow .25s;
+    min-height: 44px; max-height: 140px; line-height: 1.55;
+  }
+  .Zhang_inputArea:focus { border-color: #1772f6; box-shadow: 0 0 0 4px rgba(23,114,246,0.08); }
+  .Zhang_sendBtn {
+    background: linear-gradient(135deg, #4facfe, #1772f6);
+    color: #fff; border: none; border-radius: 14px;
+    padding: 12px 24px; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .25s; box-shadow: 0 4px 14px rgba(23,114,246,0.3);
+  }
+  .Zhang_sendBtn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(23,114,246,0.4); }
+  .Zhang_sendBtn:disabled { background: #c0c8d4; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  .Zhang_inputHint { font-size: 11.5px; color: #9aa6b8; margin-top: 8px; }
+  .Zhang_empty { text-align: center; padding: 60px 20px; color: #9aa6b8; }
+  .Zhang_empty .Zhang_emptyIcon { font-size: 48px; margin-bottom: 16px; }
+
+  @keyframes Zhang_fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes Zhang_typing {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  @media (max-width: 600px) {
+    .Zhang_chatBody { height: 100vh; box-shadow: none; border-radius: 0; }
+    .Zhang_bubble { max-width: 85%; }
+  }
+</style>
+</head>
+<body>
+<div class="Zhang_chatBody">
+  <div class="Zhang_chatHeader">
+    <h1>知识库智能问答（RAG）</h1>
+    <div>
+      <a class="Zhang_headerLink" href="kb.html">📚 管理知识库</a>
+      <a class="Zhang_headerLink" href="/">← 首页</a>
+    </div>
+  </div>
+
+  <div class="Zhang_kbStatus">
+    <span>📊 知识库状态：<span class="Zhang_count" id="Zhang_kbCount">加载中...</span></span>
+    <span style="display:flex; gap:6px;">
+      <button id="Zhang_clearBtn" class="Zhang_headerLink" style="border:none;background:#ff6b6b;color:#fff;cursor:pointer;">清空对话</button>
+    </span>
+  </div>
+
+  <div id="Zhang_chatArea" class="Zhang_chatArea">
+    <div class="Zhang_msg Zhang_msgAi">
+      <div class="Zhang_avatar Zhang_avatarAi">🤖</div>
+      <div class="Zhang_bubble Zhang_bubbleAi">你好！我是基于 <strong>知识库 + DeepSeek V4 Flash</strong> 的 RAG 问答助手。
+
+📌 工作原理：
+1. 我会先从你上传的知识库文件中检索最相关的内容片段
+2. 再把这些片段作为上下文送给 AI 模型生成回答
+3. 回答下方会标注引用来源文件
+
+💡 建议：先去"📚 管理知识库"里上传一些文件再来提问～</div>
+    </div>
+  </div>
+
+  <div class="Zhang_chatInput">
+    <div class="Zhang_inputRow">
+      <textarea id="Zhang_inputArea" class="Zhang_inputArea" rows="1" placeholder="基于知识库提问，按 Enter 发送…"></textarea>
+      <button id="Zhang_sendBtn" class="Zhang_sendBtn">发送</button>
+    </div>
+    <div class="Zhang_inputHint">POST http://localhost:8331/api/kb/ask &nbsp;|&nbsp; 后端日志会打印发送给 AI 的完整数据和返回结果</div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+/* 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code */
+const Zhang_chatArea = document.getElementById('Zhang_chatArea');
+const Zhang_inputArea = document.getElementById('Zhang_inputArea');
+const Zhang_sendBtn = document.getElementById('Zhang_sendBtn');
+const Zhang_clearBtn = document.getElementById('Zhang_clearBtn');
+const Zhang_kbCount = document.getElementById('Zhang_kbCount');
+
+let Zhang_loading = false;
+
+async function Zhang_updateKbStatus() {
+  try {
+    const data = await Zhang_fetch('/kb/files');
+    if (data.code === 0) {
+      const files = data.data || [];
+      if (files.length === 0) {
+        Zhang_kbCount.textContent = '⚠️ 暂无文件，请先上传';
+      } else {
+        const total = files.reduce((s, f) => s + (f.Zhang_chunks_count || 0), 0);
+        Zhang_kbCount.textContent = files.length + ' 个文件 / ' + total + ' 个片段';
+      }
+    }
+  } catch (e) {
+    Zhang_kbCount.textContent = '获取失败';
+  }
+}
+Zhang_updateKbStatus();
+
+function Zhang_renderMd(text) {
+  let s = String(text || '').replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  s = s.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\n/g, '<br>');
+  return s;
+}
+
+function Zhang_appendMsg(role, content, sources) {
+  const div = document.createElement('div');
+  div.className = 'Zhang_msg ' + (role === 'user' ? 'Zhang_msgUser' : 'Zhang_msgAi');
+
+  const avatar = document.createElement('div');
+  avatar.className = 'Zhang_avatar ' + (role === 'user' ? 'Zhang_avatarUser' : 'Zhang_avatarAi');
+  avatar.textContent = role === 'user' ? '你' : '🤖';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'Zhang_bubble ' + (role === 'user' ? 'Zhang_bubbleUser' : 'Zhang_bubbleAi');
+
+  if (role === 'ai') {
+    let html = Zhang_renderMd(content);
+    if (sources && sources.length) {
+      html += '<div class="Zhang_sources">🎯 检索来源：<br>';
+      sources.forEach((s, i) => {
+        html += `<span class="Zhang_sourceTag">${i+1}. ${s.Zhang_file}</span>`;
+        if (s.Zhang_score) html += `<span class="Zhang_sourceScore">(相关度 ${s.Zhang_score})</span>`;
+        html += '<br>';
+      });
+      html += '</div>';
+    }
+    bubble.innerHTML = html;
+  } else {
+    bubble.textContent = content;
+  }
+
+  div.appendChild(avatar);
+  div.appendChild(bubble);
+  Zhang_chatArea.appendChild(div);
+  Zhang_chatArea.scrollTop = Zhang_chatArea.scrollHeight;
+}
+
+function Zhang_showTyping() {
+  const div = document.createElement('div');
+  div.className = 'Zhang_msg Zhang_msgAi';
+  div.id = 'Zhang_typing';
+  div.innerHTML = `<div class="Zhang_avatar Zhang_avatarAi">🤖</div>
+    <div class="Zhang_bubble Zhang_bubbleAi">
+      <div style="font-size:13px;color:#667;margin-bottom:6px;">🔍 正在从知识库检索 + 调用 AI...</div>
+      <div class="Zhang_typing"><span></span><span></span><span></span></div>
+    </div>`;
+  Zhang_chatArea.appendChild(div);
+  Zhang_chatArea.scrollTop = Zhang_chatArea.scrollHeight;
+}
+function Zhang_removeTyping() { const el = document.getElementById('Zhang_typing'); if (el) el.remove(); }
+
+async function Zhang_send() {
+  if (Zhang_loading) return;
+  const msg = Zhang_inputArea.value.trim();
+  if (!msg) return;
+
+  Zhang_appendMsg('user', msg);
+  Zhang_inputArea.value = '';
+  Zhang_autoResize();
+  Zhang_loading = true;
+  Zhang_sendBtn.disabled = true;
+  Zhang_showTyping();
+
+  try {
+    const data = await Zhang_fetch('/kb/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ Zhang_question: msg })
+    });
+
+    Zhang_removeTyping();
+
+    if (data.code === 0 && data.data && data.data.Zhang_reply) {
+      Zhang_appendMsg('ai', data.data.Zhang_reply, data.data.Zhang_sources);
+    } else {
+      Zhang_appendMsg('ai', '(出错了：' + (data.msg || '未知错误') + ')');
+    }
+  } catch (e) {
+    Zhang_removeTyping();
+    console.error('[Zhang KB Chat] error:', e);
+    Zhang_appendMsg('ai', '(请求失败：' + e.message + ')');
+  } finally {
+    Zhang_loading = false;
+    Zhang_sendBtn.disabled = false;
+    Zhang_inputArea.focus();
+  }
+}
+
+function Zhang_autoResize() {
+  Zhang_inputArea.style.height = 'auto';
+  Zhang_inputArea.style.height = Math.min(Zhang_inputArea.scrollHeight, 140) + 'px';
+}
+
+Zhang_sendBtn.addEventListener('click', Zhang_send);
+Zhang_inputArea.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Zhang_send(); }
+});
+Zhang_inputArea.addEventListener('input', Zhang_autoResize);
+
+Zhang_clearBtn.addEventListener('click', () => {
+  Zhang_chatArea.innerHTML = '';
+  Zhang_appendMsg('ai', '对话已清空。试试从知识库中提问一个新问题吧～');
+});
+
+Zhang_inputArea.focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识库管理 · 张钧健</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #eaf1fb 0%, #d7e6f9 100%); color: #1a2236; min-height: 100vh; }
+
+  .Zhang_kbWrap { max-width: 960px; margin: 0 auto; padding: 48px 24px; }
+  .Zhang_kbHeader {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px;
+  }
+  .Zhang_kbHeader h1 { font-size: 26px; color: #1a2236; font-weight: 800; }
+  .Zhang_kbHeader h1::before { content: "📚 "; }
+  .Zhang_kbHeader div { display: flex; gap: 8px; }
+  .Zhang_kbHeader a {
+    font-size: 13px; color: #1772f6; text-decoration: none;
+    padding: 6px 15px; border-radius: 18px;
+    border: 1px solid rgba(23,114,246,0.2); background: rgba(255,255,255,0.9);
+    transition: all .25s;
+  }
+  .Zhang_kbHeader a:hover { background: #1772f6; color: #fff; transform: translateY(-1px); }
+
+  .Zhang_uploadBox {
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(16px);
+    border-radius: 18px; padding: 28px;
+    box-shadow: 0 8px 30px rgba(23,114,246,0.1);
+    border: 1px solid rgba(255,255,255,0.8);
+    margin-bottom: 24px;
+  }
+  .Zhang_uploadArea {
+    border: 2px dashed #c5d1e6; border-radius: 14px; padding: 48px 20px;
+    text-align: center; cursor: pointer; transition: all .3s;
+    background: linear-gradient(135deg, rgba(248,251,255,0.8) 0%, rgba(240,246,255,0.5) 100%);
+  }
+  .Zhang_uploadArea:hover, .Zhang_uploadArea.Zhang_dragover {
+    border-color: #1772f6;
+    background: linear-gradient(135deg, rgba(231,242,255,0.8) 0%, rgba(215,232,255,0.5) 100%);
+    transform: scale(1.01);
+  }
+  .Zhang_uploadArea.Zhang_dragover { box-shadow: 0 8px 30px rgba(23,114,246,0.2); }
+  .Zhang_uploadArea .Zhang_uploadIcon {
+    font-size: 54px; margin-bottom: 14px;
+    display: inline-block; animation: Zhang_bounce 2.5s ease-in-out infinite;
+  }
+  @keyframes Zhang_bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .Zhang_uploadArea p { color: #5a6b85; font-size: 14px; }
+  .Zhang_uploadArea p strong { color: #1a2236; font-size: 15px; }
+  .Zhang_uploadArea .Zhang_hint { color: #9aa6b8; font-size: 12px; margin-top: 10px; }
+
+  .Zhang_fileInput { display: none; }
+  .Zhang_uploadBtn {
+    margin-top: 18px;
+    background: linear-gradient(135deg, #4facfe, #1772f6);
+    color: #fff; border: none; border-radius: 12px; padding: 12px 32px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .25s; box-shadow: 0 4px 14px rgba(23,114,246,0.3);
+  }
+  .Zhang_uploadBtn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(23,114,246,0.4); }
+  .Zhang_uploadBtn:disabled { background: #c0c8d4; box-shadow: none; cursor: not-allowed; transform: none; }
+
+  .Zhang_progressWrap { margin-top: 16px; display: none; }
+  .Zhang_progressBar {
+    height: 8px; background: #eef4ff; border-radius: 4px; overflow: hidden;
+  }
+  .Zhang_progressFill {
+    height: 100%; background: linear-gradient(90deg, #4facfe, #1772f6);
+    border-radius: 4px; width: 0%; transition: width .3s;
+  }
+  .Zhang_progressText { font-size: 12px; color: #6b7b93; margin-top: 8px; }
+
+  .Zhang_filesSection h2 {
+    font-size: 17px; color: #1a2236; margin-bottom: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .Zhang_filesSection h2::before {
+    content: ''; width: 4px; height: 18px;
+    background: linear-gradient(135deg, #4facfe, #1772f6); border-radius: 2px;
+  }
+  .Zhang_fileList { display: flex; flex-direction: column; gap: 12px; }
+  .Zhang_fileItem {
+    background: rgba(255,255,255,0.9); border-radius: 12px; padding: 16px 20px;
+    box-shadow: 0 2px 10px rgba(23,114,246,0.06);
+    border: 1px solid rgba(255,255,255,0.8);
+    display: flex; align-items: center; gap: 16px;
+    animation: Zhang_fadeUp .3s ease-out; transition: all .25s;
+  }
+  .Zhang_fileItem:hover { transform: translateX(4px); box-shadow: 0 4px 20px rgba(23,114,246,0.12); }
+  .Zhang_fileIcon {
+    width: 46px; height: 46px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+  }
+  .Zhang_fileIcon.pdf { background: linear-gradient(135deg, #ffb3b3, #ff6b6b); color: #fff; }
+  .Zhang_fileIcon.doc { background: linear-gradient(135deg, #a8c5f0, #2b579a); color: #fff; }
+  .Zhang_fileIcon.txt { background: linear-gradient(135deg, #a8d3ff, #1772f6); color: #fff; }
+  .Zhang_fileIcon.pptx { background: linear-gradient(135deg, #ffcd94, #d35400); color: #fff; }
+
+  .Zhang_fileInfo { flex: 1; min-width: 0; }
+  .Zhang_fileName { font-size: 14.5px; font-weight: 600; color: #1a2236; word-break: break-all; }
+  .Zhang_fileMeta { font-size: 12px; color: #9aa6b8; margin-top: 4px; }
+
+  .Zhang_delBtn {
+    background: transparent; border: none; color: #e74c3c;
+    font-size: 13px; cursor: pointer; padding: 8px 14px; border-radius: 8px;
+    transition: all .2s;
+  }
+  .Zhang_delBtn:hover { background: #ffeaea; }
+
+  .Zhang_emptyHint {
+    text-align: center; color: #9aa6b8; padding: 40px; font-size: 14px;
+  }
+
+  .Zhang_apiInfo {
+    background: rgba(255,255,255,0.85); border-radius: 14px; padding: 20px 22px;
+    margin-top: 28px; box-shadow: 0 4px 16px rgba(23,114,246,0.06);
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  .Zhang_apiInfo h3 { font-size: 14px; color: #1a2236; margin-bottom: 12px; font-weight: 700; }
+  .Zhang_apiInfo code {
+    display: block; font-size: 12px; color: #5a6b85;
+    background: linear-gradient(135deg, #f3f6fc, #eef4ff);
+    padding: 8px 12px; border-radius: 6px; margin: 6px 0;
+    word-break: break-all; border: 1px solid rgba(23,114,246,0.08);
+    font-family: Consolas, monospace;
+  }
+
+  @keyframes Zhang_fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="Zhang_kbWrap">
+  <div class="Zhang_kbHeader">
+    <h1>知识库管理</h1>
+    <div>
+      <a href="kb-chat.html">💬 知识库问答</a>
+      <a href="/">← 首页</a>
+    </div>
+  </div>
+
+  <div class="Zhang_uploadBox">
+    <div id="Zhang_uploadArea" class="Zhang_uploadArea">
+      <div class="Zhang_uploadIcon">📂</div>
+      <p><strong>点击或拖拽文件到此处上传</strong></p>
+      <p class="Zhang_hint">支持 .docx / .doc / .pdf / .pptx / .txt / .md / .csv（最大 25MB）</p>
+    </div>
+    <input type="file" id="Zhang_fileInput" class="Zhang_fileInput" multiple />
+    <button id="Zhang_uploadBtn" class="Zhang_uploadBtn">上传并解析</button>
+
+    <div id="Zhang_progressWrap" class="Zhang_progressWrap">
+      <div class="Zhang_progressBar"><div id="Zhang_progressFill" class="Zhang_progressFill"></div></div>
+      <div id="Zhang_progressText" class="Zhang_progressText"></div>
+    </div>
+  </div>
+
+  <div class="Zhang_filesSection">
+    <h2>📁 已上传文件</h2>
+    <div id="Zhang_fileList" class="Zhang_fileList">
+      <div class="Zhang_emptyHint">加载中...</div>
+    </div>
+  </div>
+
+  <div class="Zhang_apiInfo">
+    <h3>🔌 后端接口</h3>
+    <code>POST http://localhost:8331/api/kb/upload &nbsp; (multipart/form-data, field: Zhang_file)</code>
+    <code>GET &nbsp; http://localhost:8331/api/kb/files</code>
+    <code>DELETE http://localhost:8331/api/kb/files/:id</code>
+    <code>POST http://localhost:8331/api/kb/ask &nbsp; ({"Zhang_question":"...", "Zhang_history":[...]})</code>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+/* 姓名：张钧健 | 学号：24001010331 | 时间：2026-11-23 | 大模型：Seed-Code */
+const Zhang_uploadArea = document.getElementById('Zhang_uploadArea');
+const Zhang_fileInput = document.getElementById('Zhang_fileInput');
+const Zhang_uploadBtn = document.getElementById('Zhang_uploadBtn');
+const Zhang_progressWrap = document.getElementById('Zhang_progressWrap');
+const Zhang_progressFill = document.getElementById('Zhang_progressFill');
+const Zhang_progressText = document.getElementById('Zhang_progressText');
+const Zhang_fileList = document.getElementById('Zhang_fileList');
+
+Zhang_uploadArea.addEventListener('click', () => Zhang_fileInput.click());
+Zhang_uploadArea.addEventListener('dragover', e => { e.preventDefault(); Zhang_uploadArea.classList.add('Zhang_dragover'); });
+Zhang_uploadArea.addEventListener('dragleave', () => Zhang_uploadArea.classList.remove('Zhang_dragover'));
+Zhang_uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  Zhang_uploadArea.classList.remove('Zhang_dragover');
+  if (e.dataTransfer.files.length) Zhang_fileInput.files = e.dataTransfer.files;
+});
+
+function Zhang_formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(2) + ' MB';
+}
+
+function Zhang_fileIcon(ext) {
+  ext = ext.toLowerCase();
+  if (ext === '.pdf') return { cls: 'pdf', text: 'PDF' };
+  if (ext === '.docx' || ext === '.doc') return { cls: 'doc', text: 'DOC' };
+  if (ext === '.pptx') return { cls: 'pptx', text: 'PPT' };
+  return { cls: 'txt', text: 'TXT' };
+}
+
+async function Zhang_uploadFile(file) {
+  const fd = new FormData();
+  fd.append('Zhang_file', file);
+
+  Zhang_progressWrap.style.display = 'block';
+  Zhang_progressFill.style.width = '10%';
+  Zhang_progressText.textContent = `上传中: ${file.name} (${Zhang_formatSize(file.size)})`;
+  Zhang_uploadBtn.disabled = true;
+
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', Zhang_apiBase() + '/kb/upload', true);
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const p = Math.round(e.loaded / e.total * 60) + 10;
+        Zhang_progressFill.style.width = p + '%';
+      }
+    };
+    xhr.onload = () => {
+      Zhang_progressFill.style.width = '100%';
+      try {
+        const data = JSON.parse(xhr.responseText);
+        console.log('[Zhang KB] upload response:', data);
+        if (data.code === 0) {
+          Zhang_progressText.textContent = `✅ 成功！解析为 ${data.data.Zhang_chunks} 个片段 (${data.data.Zhang_chars} 字符)`;
+          Zhang_progressFill.style.background = 'linear-gradient(90deg, #3ddc97, #17b681)';
+          Zhang_loadFiles();
+        } else {
+          Zhang_progressText.textContent = '❌ ' + (data.msg || '上传失败');
+          Zhang_progressFill.style.background = '#e74c3c';
+        }
+      } catch (e) {
+        Zhang_progressText.textContent = '❌ 解析响应失败';
+      }
+      setTimeout(() => {
+        Zhang_progressWrap.style.display = 'none';
+        Zhang_progressFill.style.width = '0%';
+        Zhang_progressFill.style.background = '';
+      }, 3000);
+      Zhang_uploadBtn.disabled = false;
+      Zhang_fileInput.value = '';
+    };
+    xhr.onerror = () => {
+      Zhang_progressText.textContent = '❌ 网络错误';
+      Zhang_uploadBtn.disabled = false;
+    };
+    xhr.send(fd);
+  } catch (e) {
+    Zhang_progressText.textContent = '❌ ' + e.message;
+    Zhang_uploadBtn.disabled = false;
+  }
+}
+
+Zhang_uploadBtn.addEventListener('click', () => {
+  if (!Zhang_fileInput.files.length) { alert('请先选择文件'); return; }
+  Array.from(Zhang_fileInput.files).forEach(f => Zhang_uploadFile(f));
+});
+
+async function Zhang_loadFiles() {
+  try {
+    const data = await Zhang_fetch('/kb/files');
+    console.log('[Zhang KB] files:', data);
+    if (data.code !== 0) { Zhang_fileList.innerHTML = '<div class="Zhang_emptyHint">加载失败</div>'; return; }
+    const files = data.data || [];
+    if (!files.length) { Zhang_fileList.innerHTML = '<div class="Zhang_emptyHint">暂无文件，快去上传吧～</div>'; return; }
+    Zhang_fileList.innerHTML = files.map(f => {
+      const ext = (f.Zhang_original_name || '').match(/\.[^.]+$/)?.[0] || '';
+      const ic = Zhang_fileIcon(ext);
+      return `<div class="Zhang_fileItem">
+        <div class="Zhang_fileIcon ${ic.cls}">${ic.text}</div>
+        <div class="Zhang_fileInfo">
+          <div class="Zhang_fileName">${f.Zhang_original_name || f.Zhang_filename}</div>
+          <div class="Zhang_fileMeta">
+            ID: ${f.id} · ${Zhang_formatSize(f.Zhang_file_size)} · ${f.Zhang_chunks_count} 个片段 · ${new Date(f.Zhang_created_at).toLocaleString()}
+          </div>
+        </div>
+        <button class="Zhang_delBtn" data-id="${f.id}">🗑 删除</button>
+      </div>`;
+    }).join('');
+    Zhang_fileList.querySelectorAll('.Zhang_delBtn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('确定删除该文件及其所有片段？')) return;
+        const id = btn.dataset.id;
+        try {
+          const r = await Zhang_fetch('/kb/files/' + id, { method: 'DELETE' });
+          if (r.code === 0) Zhang_loadFiles();
+          else alert(r.msg || '删除失败');
+        } catch (e) { alert(e.message); }
+      });
+    });
+  } catch (e) {
+    Zhang_fileList.innerHTML = '<div class="Zhang_emptyHint">加载失败: ' + e.message + '</div>';
+  }
+}
+
+Zhang_loadFiles();
+</script>
+</body>
+</html>

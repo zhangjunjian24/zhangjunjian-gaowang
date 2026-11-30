@@ -17,17 +17,40 @@ git branch --show-current
 git remote -v
 ```
 
-### 2. 确认 SSH 密钥与配置
-- 检查 `~/.ssh/config` 是否有 GitHub 条目，指向 `~/.ssh/id_ed25519_zhangjunjian`
-- 若没有，追加：
+### 2. 确认 SSH 密钥与配置（国内环境必走 443 端口）
+- 校园网/公司网通常封死 22 端口，GitHub 官方支持 **SSH over HTTPS (443)**，走 `ssh.github.com:443`
+- 先测 22 端口：`ssh -T git@github.com`，如果报 `Connection refused` 直接走 443
+- `~/.ssh/config` 必须写成：
 ```
 Host github.com
-  HostName github.com
+  HostName ssh.github.com
   User git
+  Port 443
   IdentityFile ~/.ssh/id_ed25519_zhangjunjian
   IdentitiesOnly yes
 ```
-- 测试 SSH 握手：`ssh -T git@github.com`（会打印 Hi 用户名 或 "Permission denied (publickey)"）
+- **known_hosts** 需要预写两条（GitHub 官方公钥，Windows OpenSSH 版本较新时避免 KEX sntrup761 报错）：
+```
+ssh.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+```
+- 快速写入 known_hosts：
+```powershell
+$kh1 = "ssh.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+$kh2 = "[ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+Add-Content "$env:USERPROFILE\.ssh\known_hosts" $kh1,$kh2
+```
+- 测试：`ssh -T git@github.com` → 应输出 `Hi zhangjunjian24! You've successfully authenticated`（exit 1 是正常的，因为 GitHub 不提供 shell）
+
+### 2.1 Trae 沙盒限制
+- Trae AI 沙盒会拦截 git 的网络出向（报 `Connection closed by 127.0.0.1 port 443`）
+- **push 必须在 Trae 外部 PowerShell 执行**
+- 如果在沙盒里临时测试 SSH，用 GIT_SSH_COMMAND 绕过 config 读写限制：
+```powershell
+$keyPath = "$env:USERPROFILE\.ssh\id_ed25519_zhangjunjian"
+$env:GIT_SSH_COMMAND = "ssh -i `"$keyPath`" -p 443 -o IdentitiesOnly=yes"
+git ls-remote git@github.com:OWNER/REPO.git
+```
 
 ### 3. 设置/切换 remote
 - 用户提供 HTTPS 地址时（如 `https://github.com/OWNER/REPO.git`），**自动转换为 SSH 形式**：`git@github.com:OWNER/REPO.git`

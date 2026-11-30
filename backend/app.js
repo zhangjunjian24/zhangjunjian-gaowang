@@ -16,6 +16,10 @@ Zhang_app.use(express.static(path.join(__dirname, '..', 'frontend')));
 Zhang_app.use('/api', require('./routes/Zhang_dbTestRoutes'));
 Zhang_app.use('/api', require('./routes/Zhang_newsRoutes'));
 Zhang_app.use('/api', require('./routes/Zhang_articleRoutes'));
+Zhang_app.use('/api', require('./routes/Zhang_aiRoutes'));
+Zhang_app.use('/api', require('./routes/Zhang_convRoutes'));
+Zhang_app.use('/api', require('./routes/Zhang_kbRoutes'));
+Zhang_app.use('/api', require('./routes/Zhang_visionRoutes'));
 
 Zhang_app.get('/api', (req, res) => {
   res.json({
@@ -28,7 +32,18 @@ Zhang_app.get('/api', (req, res) => {
         'GET  /api/news',
         'GET  /api/news/:id',
         'GET  /api/articles',
-        'GET  /api/articles/:id'
+        'GET  /api/articles/:id',
+        'POST /api/ai/chat',
+        'GET  /api/conversations',
+        'POST /api/conversations',
+        'PUT  /api/conversations/:id',
+        'DELETE /api/conversations/:id',
+        'GET  /api/conversations/:id/messages',
+        'POST /api/kb/upload',
+        'GET  /api/kb/files',
+        'DELETE /api/kb/files/:id',
+        'POST /api/kb/ask',
+        'POST /api/vision/analyze'
       ]
     }
   });

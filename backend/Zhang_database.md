@@ -1,8 +1,7 @@
 -- ===================================================================
 --  Zhang_database.md  数据库重建脚本
 --  姓名：张钧健 | 学号：24001010331 | 时间：2026-11-19 | 大模型：Seed-Code
---  使用方式：mysql -u root -proot < Zhang_database.sql
---  或直接在 MySQL Workbench / 命令行粘贴执行
+--  使用方式：node init_db.js
 -- ===================================================================
 
 DROP DATABASE IF EXISTS Zhang_news_article;
@@ -149,3 +148,119 @@ VALUES
    '纯原生 JS + Canvas，无任何第三方库，带你实现一个鼠标可交互的星空粒子动画背景。',
    '# Canvas 粒子\n\n核心：requestAnimationFrame + 向量运算 + 鼠标斥力。',
    '前端动效', '张钧健', '2026-11-09 22:30:00');
+
+-- ---------- Zhang_kb_files 知识库文件表 ----------
+CREATE TABLE Zhang_kb_files (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  Zhang_filename VARCHAR(255) NOT NULL,
+  Zhang_original_name VARCHAR(255),
+  Zhang_file_size BIGINT DEFAULT 0,
+  Zhang_file_type VARCHAR(50),
+  Zhang_chunks_count INT DEFAULT 0,
+  Zhang_status VARCHAR(20) DEFAULT 'done',
+  Zhang_created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------- Zhang_kb_chunks 知识库分块表 ----------
+CREATE TABLE Zhang_kb_chunks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  Zhang_file_id INT NOT NULL,
+  Zhang_chunk_index INT NOT NULL,
+  Zhang_chunk_text TEXT NOT NULL,
+  Zhang_chunk_chars INT DEFAULT 0,
+  Zhang_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_file_id (Zhang_file_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ---------- Zhang_conversations AI 对话会话表 ----------
+CREATE TABLE Zhang_conversations (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  Zhang_title VARCHAR(200) NOT NULL DEFAULT '新对话' COMMENT '会话标题',
+  Zhang_model VARCHAR(100) DEFAULT NULL COMMENT '使用的模型',
+  Zhang_summary TEXT COMMENT '早期消息压缩摘要（预留）',
+  Zhang_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  Zhang_updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (id),
+  KEY idx_updated_at (Zhang_updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI 对话会话表';
+
+-- ---------- Zhang_messages AI 对话消息表 ----------
+CREATE TABLE Zhang_messages (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  Zhang_conversation_id INT UNSIGNED NOT NULL COMMENT '所属会话',
+  Zhang_role ENUM('system','user','assistant') NOT NULL COMMENT '角色',
+  Zhang_content MEDIUMTEXT NOT NULL COMMENT '消息内容',
+  Zhang_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (id),
+  KEY idx_conversation_id (Zhang_conversation_id),
+  CONSTRAINT fk_conv FOREIGN KEY (Zhang_conversation_id) REFERENCES Zhang_conversations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI 对话消息表';
+
+-- ---------- 会话初始测试数据（8 条会话 + 历史消息） ----------
+INSERT INTO Zhang_conversations (Zhang_title, Zhang_model) VALUES
+('项目技术栈咨询', 'deepseek-ai/DeepSeek-V4-Flash'),
+('Prompt Engineering 讨论', 'deepseek-ai/DeepSeek-V4-Flash'),
+('RAG 知识库设计', 'deepseek-ai/DeepSeek-V4-Flash'),
+('前端性能优化', 'deepseek-ai/DeepSeek-V4-Flash'),
+('Node.js 异步编程', 'deepseek-ai/DeepSeek-V4-Flash'),
+('MySQL 索引优化', 'deepseek-ai/DeepSeek-V4-Flash'),
+('Docker 容器化部署', 'deepseek-ai/DeepSeek-V4-Flash'),
+('大模型微调入门', 'deepseek-ai/DeepSeek-V4-Flash');
+
+INSERT INTO Zhang_messages (Zhang_conversation_id, Zhang_role, Zhang_content) VALUES
+(1, 'system', '你是一个专业的全栈开发助手。'),
+(1, 'user', 'Node.js + Express 的最佳实践是什么？'),
+(1, 'assistant', 'Express 最佳实践包括：1) 使用 Router 模块化路由；2) 统一错误处理中间件；3) 使用环境变量管理配置；4) 请求日志与错误日志分离；5) 参数校验（Joi/Zod）；6) 统一响应格式。'),
+(2, 'system', '你是一个 Prompt Engineering 专家。'),
+(2, 'user', '怎么写一个好的 system prompt？'),
+(2, 'assistant', '好的 System Prompt 结构：角色定义 任务描述 约束条件 输出格式 示例（few-shot）。'),
+(3, 'system', '你是 RAG 知识库设计专家。'),
+(3, 'user', 'RAG 的 chunk size 怎么选？'),
+(3, 'assistant', 'chunk size 建议 500-1000 字符，带 100-200 overlap。根据 embedding 模型最大 token 调整。');
+
+-- ===============================================
+-- 第 12 步: 会话表 Zhang_conversations
+-- 修改时间: 2026-11-25 10:25:00
+-- ===============================================
+CREATE TABLE IF NOT EXISTS Zhang_conversations (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  Zhang_title VARCHAR(255) NOT NULL DEFAULT '新对话',
+  Zhang_model VARCHAR(128) NOT NULL DEFAULT 'deepseek-ai/DeepSeek-V4-Flash',
+  Zhang_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  Zhang_updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO Zhang_conversations (Zhang_title, Zhang_model) VALUES
+('项目技术栈咨询',     'deepseek-ai/DeepSeek-V4-Flash'),
+('Node.js Express 路由设计', 'deepseek-ai/DeepSeek-V4-Flash'),
+('MySQL 多表联查技巧',       'deepseek-ai/DeepSeek-V4-Flash'),
+('大模型 Prompt 工程指南',   'deepseek-ai/DeepSeek-V4-Flash'),
+('前后端跨域问题排查',       'deepseek-ai/DeepSeek-V4-Flash'),
+('CSS 毛玻璃效果实现',       'deepseek-ai/DeepSeek-V4-Flash'),
+('RAG 知识库方案选型',       'deepseek-ai/DeepSeek-V4-Flash'),
+('图像识别 API 接入示例',    'deepseek-ai/DeepSeek-V4-Flash');
+
+-- ===============================================
+-- 第 13 步: 消息表 Zhang_messages
+-- 修改时间: 2026-11-25 10:25:00
+-- ===============================================
+CREATE TABLE IF NOT EXISTS Zhang_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  Zhang_conv_id INT NOT NULL,
+  Zhang_role ENUM('system','user','assistant') NOT NULL,
+  Zhang_content MEDIUMTEXT NOT NULL,
+  Zhang_created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_conv_id (Zhang_conv_id),
+  CONSTRAINT fk_conv FOREIGN KEY (Zhang_conv_id) REFERENCES Zhang_conversations(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO Zhang_messages (Zhang_conv_id, Zhang_role, Zhang_content) VALUES
+(1, 'system',    '你是一个专业的全栈开发助手，用简洁中文回答。'),
+(1, 'user',      '本项目的技术栈是什么？'),
+(1, 'assistant', '前端原生 HTML/CSS/JS，后端 Node.js + Express，数据库 MySQL，LLM API 通过 SiliconFlow 代理访问。'),
+(2, 'user',      'Express 如何实现 RESTful 路由？'),
+(2, 'assistant', '使用 express.Router() 模块化，按资源划分 controller + route 文件。'),
+(3, 'user',      '多表 JOIN 查询时如何优化性能？'),
+(3, 'assistant', '确保 ON 字段建索引；小表驱动大表；避免 SELECT *。'),
+(4, 'user',      '什么是 Chain-of-Thought？'),
+(4, 'assistant', '让模型显式输出思考步骤，推理任务准确率显著提升。');
